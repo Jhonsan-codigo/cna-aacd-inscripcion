@@ -3,9 +3,11 @@ FROM php:8.2-apache
 # --- Instalar system dependencies + extensiones PHP ---
 RUN apt-get update && apt-get install -y \
     mariadb-server \
-    && docker-php-ext-install pdo_mysql mysqli \
-    && pecl install gd && docker-php-ext-enable gd \
-    # Limpieza para reducir tamaño de imagen
+    libpng-dev \
+    libjpeg-dev \
+    libfreetype6-dev \
+    && docker-php-ext-configure gd --with-freetype --with-jpeg \
+    && docker-php-ext-install pdo_mysql mysqli gd \
     && apt-get clean \
     && rm -rf /var/lib/apt/lists/*
 

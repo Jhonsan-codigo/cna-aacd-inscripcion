@@ -4,7 +4,7 @@
  * Configuración para MySQL/MariaDB con soporte de variables de entorno Render.
  *
  * Variables de entorno (con respaldos para XAMPP/desarrollo local):
- *   DB_HOST     → localhost (por defecto)
+ *   DB_HOST     → 127.0.0.1 (por defecto, para Docker en Render)
  *   DB_PORT     → 3306 (por defecto)
  *   DB_NAME     → cna_aacd (por defecto)
  *   DB_USER     → root (por defecto)
@@ -12,7 +12,7 @@
  */
 
 // --- Configuración con respaldo a getenv ---
-$host     = getenv('DB_HOST')     ?? 'localhost';
+$host     = getenv('DB_HOST')     ?? '127.0.0.1';
 $port     = getenv('DB_PORT')     ?? '3306';
 $dbname   = getenv('DB_NAME')     ?? 'cna_aacd';
 $username = getenv('DB_USER')     ?? 'root';
