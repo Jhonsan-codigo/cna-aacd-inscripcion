@@ -2,9 +2,9 @@
 /**
  * Conexión a la base de datos CNA AACD
  * Configuración para MySQL/MariaDB con soporte de variables de entorno Render.
- * FORZAS 127.0.0.1 para Docker en Render (localhost busca socket en Linux).
+ * USANDO operador Elvis (?:) para nunca tomar valores vacíos.
  *
- * Variables de entorno (con respaldos para XAMPP/desarrollo local):
+ * Variables de entorno (con respaldos obligatorios):
  *   DB_HOST     → 127.0.0.1 (obligatorio para Render Docker)
  *   DB_PORT     → 3306 (por defecto)
  *   DB_NAME     → cna_aacd (por defecto)
@@ -12,12 +12,12 @@
  *   DB_PASS     → (vacío por defecto)
  */
 
-// --- FORZAR 127.0.0.1 para Docker en Render (nunca 'localhost') ---
-$host     = '127.0.0.1';
-$port     = getenv('DB_PORT')     ?? '3306';
-$dbname   = getenv('DB_NAME')     ?? 'cna_aacd';
-$username = getenv('DB_USER')     ?? 'root';
-$password = getenv('DB_PASS')     ?? '';
+// --- FORZAR 127.0.0.1 usando operador Elvis (?:) ---
+$host     = getenv('DB_HOST') ?: '127.0.0.1';
+$port     = getenv('DB_PORT')     ?: '3306';
+$dbname   = getenv('DB_NAME')     ?: 'cna_aacd';
+$username = getenv('DB_USER')     ?: 'root';
+$password = getenv('DB_PASS') !== false ? getenv('DB_PASS') : '';
 
 // --- Asegurar carpeta uploads ---
 $rutaUploads = __DIR__ . '/../uploads';
@@ -33,7 +33,7 @@ $options = [
 ];
 
 // --- Construir DSN forzando 127.0.0.1 ---
-$dsn = "mysql:host=127.0.0.1;port=$port;dbname=$dbname;charset=utf8mb4";
+$dsn = "mysql:host=$host;port=$port;dbname=$dbname;charset=utf8mb4";
 
 try {
     $pdo = new PDO($dsn, $username, $password, $options);
