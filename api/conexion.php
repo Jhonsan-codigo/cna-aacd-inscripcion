@@ -2,17 +2,18 @@
 /**
  * Conexión a la base de datos CNA AACD
  * Configuración para MySQL/MariaDB con soporte de variables de entorno Render.
+ * FORZAS 127.0.0.1 para Docker en Render (localhost busca socket en Linux).
  *
  * Variables de entorno (con respaldos para XAMPP/desarrollo local):
- *   DB_HOST     → 127.0.0.1 (por defecto, para Docker en Render)
+ *   DB_HOST     → 127.0.0.1 (obligatorio para Render Docker)
  *   DB_PORT     → 3306 (por defecto)
  *   DB_NAME     → cna_aacd (por defecto)
  *   DB_USER     → root (por defecto)
  *   DB_PASS     → (vacío por defecto)
  */
 
-// --- Configuración con respaldo a getenv ---
-$host     = getenv('DB_HOST')     ?? '127.0.0.1';
+// --- FORZAR 127.0.0.1 para Docker en Render (nunca 'localhost') ---
+$host     = '127.0.0.1';
 $port     = getenv('DB_PORT')     ?? '3306';
 $dbname   = getenv('DB_NAME')     ?? 'cna_aacd';
 $username = getenv('DB_USER')     ?? 'root';
@@ -31,8 +32,8 @@ $options = [
     PDO::ATTR_EMULATE_PREPARES   => false,
 ];
 
-// --- Construir DSN ---
-$dsn = "mysql:host=$host;port=$port;dbname=$dbname;charset=utf8mb4";
+// --- Construir DSN forzando 127.0.0.1 ---
+$dsn = "mysql:host=127.0.0.1;port=$port;dbname=$dbname;charset=utf8mb4";
 
 try {
     $pdo = new PDO($dsn, $username, $password, $options);

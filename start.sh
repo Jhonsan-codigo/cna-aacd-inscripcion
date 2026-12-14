@@ -1,32 +1,16 @@
 ﻿#!/bin/bash
 set -e
-
-# --- Arrancar MariaDB ---
-mysqld_safe &
-# Esperar a que MariaDB estÃ© listo para recibir conexiones
-for i in {1..60}; do
-    if mysqladmin ping --silent 2>/dev/null; then
-        echo "MariaDB listo."
-        break
-    fi
-    echo "Esperando MariaDB... ($i)"
+mkdir -p /var/run/mysqld /var/lib/mysql
+chown -R mysql:mysql /var/run/mysqld /var/lib/mysql
+if [ ! -d "/var/lib/mysql/mysql" ]; then
+    mariadb-install-db --user=mysql --datadir=/var/lib/mysql
+fi
+mysqld_safe --datadir=/var/lib/mysql --bind-address=127.0.0.1 &
+until mysqladmin ping -h 127.0.0.1 --silent; do
     sleep 1
 done
-
-# --- Crear/importar base de datos si no existe ---
-if ! mysql -u root -e "USE cna_aacd" 2>/dev/null; then
-    echo "Creando base de datos cna_aacd..."
-    mysql -u root -e "CREATE DATABASE cna_aacd DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_spanish_ci"
-    echo "Importando schema desde database.sql..."
-    mysql -u root cna_aacd < /var/www/html/database.sql
-else
-    echo "Base de datos cna_aacd ya existe. Omitiendo importaciÃ³n."
-fi
-
-# --- Permisos a carpeta uploads ---
+mysql -h 127.0.0.1 -u root -e "CREATE DATABASE IF NOT EXISTS cna_aacd CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;"
+mysql -h 127.0.0.1 -u root cna_aacd < /var/www/html/database.sql
+mkdir -p /var/www/html/uploads
 chmod -R 777 /var/www/html/uploads
-
-# --- Arrancar Apache en primer plano ---
-# Esto mantiene el contenedor corriendo.
-echo "Iniciando Apache..."
 exec apache2-foreground
