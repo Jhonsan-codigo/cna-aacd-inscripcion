@@ -37,6 +37,7 @@ $dsn = "mysql:host=$host;port=$port;dbname=$dbname;charset=utf8mb4";
 
 try {
     $pdo = new PDO($dsn, $username, $password, $options);
+    $pdo->exec("SET NAMES utf8mb4");
 } catch (\PDOException $e) {
     // En producción, loguear el error y mostrar mensaje genérico
     header('Content-Type: application/json');
